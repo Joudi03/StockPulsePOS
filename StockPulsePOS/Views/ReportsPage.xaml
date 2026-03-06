@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="StockPulsePOS.Views.ReportsPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:StockPulsePOS.ViewModels"
+             xmlns:models="clr-namespace:StockPulsePOS.Models"
+             xmlns:converters="clr-namespace:StockPulsePOS.Converters"
+             BackgroundColor="{StaticResource BgColor}">
+
+    <ContentPage.Resources>
+        <converters:DecimalToCurrencyConverter x:Key="Currency" />
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+        <Grid Grid.Row="0" Padding="20,16"
+              BackgroundColor="{StaticResource SurfaceColor}">
+            <VerticalStackLayout>
+                <HorizontalStackLayout Spacing="4">
+                    <Label Text="📊" FontSize="18" VerticalOptions="Center" />
+                    <Label Text="Reports" TextColor="{StaticResource TextColor}"
+                           FontSize="20" FontAttributes="Bold" />
+                </HorizontalStackLayout>
+                <Label Text="Sales summary and analytics"
+                       Style="{StaticResource MutedLabelStyle}" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <RefreshView Grid.Row="1"
+                     IsRefreshing="{Binding IsLoading}"
+                     Command="{Binding LoadReportsCommand}">
+            <ScrollView>
+                <VerticalStackLayout Padding="16" Spacing="14">
+
+                    <!-- Summary cards -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="TODAY'S SALES" Style="{StaticResource MutedLabelStyle}" FontSize="9" CharacterSpacing="1.5" />
+                                <Label Text="{Binding TodayRevenue, Converter={StaticResource Currency}}"
+                                       TextColor="{StaticResource AccentColor}"
+                                       FontSize="24" FontAttributes="Bold" />
+                                <Label Text="{Binding TodayTransactionCount, StringFormat='{0} transactions'}"
+                                       Style="{StaticResource MutedLabelStyle}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="ALL-TIME REVENUE" Style="{StaticResource MutedLabelStyle}" FontSize="9" CharacterSpacing="1.5" />
+                                <Label Text="{Binding AllTimeRevenue, Converter={StaticResource Currency}}"
+                                       TextColor="{StaticResource Accent3Color}"
+                                       FontSize="24" FontAttributes="Bold" />
+                                <Label Text="{Binding AllTimeCount, StringFormat='{0} total orders'}"
+                                       Style="{StaticResource MutedLabelStyle}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+
+                    <!-- Recent transactions -->
+                    <Label Text="Recent Transactions" Style="{StaticResource SectionTitleStyle}" />
+
+                    <CollectionView ItemsSource="{Binding Transactions}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:SaleTransaction">
+                                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,8" Padding="14,12">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Border Grid.Column="0"
+                                                WidthRequest="40" HeightRequest="40"
+                                                BackgroundColor="{StaticResource Surface2Color}"
+                                                StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 10">
+                                            <Label Text="💳" FontSize="18"
+                                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                                        </Border>
+                                        <VerticalStackLayout Grid.Column="1" Margin="12,0,0,0" Spacing="2">
+                                            <Label Text="{Binding CompletedAt, StringFormat='{0:ddd dd MMM · HH:mm}'}"
+                                                   TextColor="{StaticResource TextColor}"
+                                                   FontAttributes="Bold" FontSize="12" />
+                                            <Label Text="{Binding PaymentMethod, StringFormat='Payment: {0}'}"
+                                                   Style="{StaticResource MutedLabelStyle}" />
+                                        </VerticalStackLayout>
+                                        <VerticalStackLayout Grid.Column="2" Spacing="2">
+                                            <Label Text="{Binding Total, Converter={StaticResource Currency}}"
+                                                   TextColor="{StaticResource AccentColor}"
+                                                   FontAttributes="Bold" FontSize="14"
+                                                   HorizontalOptions="End" />
+                                            <Label Text="{Binding Status}"
+                                                   TextColor="{StaticResource AccentColor}"
+                                                   FontSize="10"
+                                                   HorizontalOptions="End" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                        <CollectionView.EmptyView>
+                            <VerticalStackLayout HorizontalOptions="Center" Padding="0,40" Spacing="8">
+                                <Label Text="📊" FontSize="40" HorizontalOptions="Center" />
+                                <Label Text="No transactions yet" TextColor="{StaticResource MutedColor}"
+                                       HorizontalOptions="Center" FontSize="14" />
+                            </VerticalStackLayout>
+                        </CollectionView.EmptyView>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

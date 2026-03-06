@@ -1,0 +1,26 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+
+    <Color x:Key="BgColor">#0a0a0f</Color>
+    <Color x:Key="SurfaceColor">#111118</Color>
+    <Color x:Key="Surface2Color">#1a1a24</Color>
+    <Color x:Key="BorderColor">#2a2a3a</Color>
+    <Color x:Key="TextColor">#f0f0f8</Color>
+    <Color x:Key="MutedColor">#6b6b8a</Color>
+    <Color x:Key="AccentColor">#00e5a0</Color>
+    <Color x:Key="Accent2Color">#ff6b35</Color>
+    <Color x:Key="Accent3Color">#7c6fff</Color>
+    <Color x:Key="DangerColor">#ff4560</Color>
+    <Color x:Key="WarnColor">#ffb800</Color>
+    <Color x:Key="WhiteColor">#FFFFFF</Color>
+    <Color x:Key="TransparentColor">Transparent</Color>
+
+    <!-- Semantic aliases -->
+    <Color x:Key="PageBackgroundColor">#0a0a0f</Color>
+    <Color x:Key="CardBackgroundColor">#111118</Color>
+    <Color x:Key="PrimaryColor">#00e5a0</Color>
+    <Color x:Key="PrimaryDarkColor">#008a60</Color>
+
+</ResourceDictionary>

@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="StockPulsePOS.Views.PosPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:StockPulsePOS.ViewModels"
+             xmlns:models="clr-namespace:StockPulsePOS.Models"
+             xmlns:converters="clr-namespace:StockPulsePOS.Converters"
+             x:DataType="vm:PosViewModel"
+             BackgroundColor="{StaticResource BgColor}">
+
+    <ContentPage.Resources>
+        <converters:DecimalToCurrencyConverter x:Key="Currency" />
+        <converters:PaymentMethodActiveConverter x:Key="PayActive" />
+        <converters:OutOfStockConverter x:Key="OutOfStock" />
+    </ContentPage.Resources>
+
+    <Grid ColumnDefinitions="*,320">
+
+       
+        <Grid Grid.Column="0" RowDefinitions="Auto,Auto,*">
+
+           
+            <Grid Grid.Row="0" Padding="20,14"
+                  BackgroundColor="{StaticResource SurfaceColor}"
+                  ColumnDefinitions="*,Auto">
+                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                    <HorizontalStackLayout Spacing="4">
+                        <Label Text="Point of" TextColor="{StaticResource TextColor}" FontSize="20" FontAttributes="Bold" />
+                        <Label Text="Sale" TextColor="{StaticResource AccentColor}" FontSize="20" FontAttributes="Bold" />
+                    </HorizontalStackLayout>
+                    <Label Text="Tap any product to add to cart"
+                           TextColor="{StaticResource MutedColor}" FontSize="11" />
+                </VerticalStackLayout>
+                <Border Grid.Column="1"
+                        BackgroundColor="{StaticResource SurfaceColor}"
+                        StrokeThickness="1" Stroke="{StaticResource BorderColor}"
+                        StrokeShape="RoundRectangle 8" Padding="10,6">
+                    <SearchBar Placeholder="Search products…"
+                               Text="{Binding SearchQuery}"
+                               WidthRequest="220"
+                               BackgroundColor="Transparent"
+                               HeightRequest="36" />
+                </Border>
+            </Grid>
+
+           
+            <ScrollView Grid.Row="1" Orientation="Horizontal"
+                        Padding="16,10,16,6"
+                        BackgroundColor="{StaticResource BgColor}">
+                <HorizontalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Categories}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <Border Padding="14,7"
+                                    StrokeShape="RoundRectangle 20"
+                                    StrokeThickness="1"
+                                    Stroke="{StaticResource BorderColor}"
+                                    BackgroundColor="{StaticResource Surface2Color}">
+                                <Label Text="{Binding .}" TextColor="{StaticResource MutedColor}" FontSize="12" />
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.SetCategoryCommand}"
+                                        CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </HorizontalStackLayout>
+            </ScrollView>
+
+           
+            <CollectionView Grid.Row="2"
+                            ItemsSource="{Binding Products}"
+                            Margin="12,0,12,12">
+                <CollectionView.ItemsLayout>
+                    <GridItemsLayout Orientation="Vertical" Span="3"
+                                     HorizontalItemSpacing="10"
+                                     VerticalItemSpacing="10" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Product">
+                        <Border Style="{StaticResource CardStyle}" Padding="14">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.AddToCartCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="{Binding Emoji}" FontSize="30"
+                                       HorizontalOptions="Center" />
+                                <Label Text="{Binding Name}"
+                                       TextColor="{StaticResource TextColor}"
+                                       FontSize="12" FontAttributes="Bold"
+                                       HorizontalOptions="Center"
+                                       HorizontalTextAlignment="Center"
+                                       MaxLines="2" LineBreakMode="TailTruncation" />
+                                <Label Text="{Binding Price, Converter={StaticResource Currency}}"
+                                       TextColor="{StaticResource AccentColor}"
+                                       FontAttributes="Bold" FontSize="15"
+                                       HorizontalOptions="Center" />
+                                <Label Text="{Binding StockQuantity, StringFormat='Stock: {0}'}"
+                                       TextColor="{StaticResource MutedColor}"
+                                       FontSize="10"
+                                       HorizontalOptions="Center" />
+                                <!-- Out of stock overlay label -->
+                                <Label Text="OUT OF STOCK"
+                                       TextColor="{StaticResource DangerColor}"
+                                       FontSize="10" FontAttributes="Bold"
+                                       HorizontalOptions="Center"
+                                       IsVisible="{Binding StockQuantity, Converter={StaticResource OutOfStock}}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout HorizontalOptions="Center" Padding="0,60" Spacing="8">
+                        <Label Text="🔍" FontSize="44" HorizontalOptions="Center" />
+                        <Label Text="No products found" TextColor="{StaticResource MutedColor}"
+                               FontSize="15" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+            </CollectionView>
+        </Grid>
+
+        
+        <Grid Grid.Column="1"
+              BackgroundColor="{StaticResource SurfaceColor}"
+              RowDefinitions="Auto,1,*,Auto,Auto,Auto">
+
+            
+            <VerticalStackLayout Grid.Row="0" Padding="18,16,18,12" Spacing="10">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Grid.Column="0" Text="Current Sale"
+                           TextColor="{StaticResource TextColor}"
+                           FontSize="15" FontAttributes="Bold"
+                           VerticalOptions="Center" />
+                    <Border Grid.Column="1"
+                            BackgroundColor="{StaticResource AccentColor}"
+                            StrokeThickness="0" StrokeShape="RoundRectangle 20"
+                            Padding="10,4">
+                        <Label Text="{Binding CartViewModel.ItemCount, StringFormat='{0} items'}"
+                               TextColor="{StaticResource BgColor}"
+                               FontSize="10" FontAttributes="Bold" />
+                    </Border>
+                </Grid>
+
+                
+                <Border BackgroundColor="{StaticResource Surface2Color}"
+                        StrokeThickness="1" Stroke="{StaticResource BorderColor}"
+                        StrokeShape="RoundRectangle 8" Padding="12,10">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Grid.Column="0"
+                                WidthRequest="34" HeightRequest="34"
+                                StrokeThickness="0" StrokeShape="Ellipse"
+                                BackgroundColor="{StaticResource Accent3Color}">
+                            <Label Text="{Binding CartViewModel.SelectedCustomer.Initials, FallbackValue='?'}"
+                                   TextColor="White" FontAttributes="Bold" FontSize="12"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Margin="10,0,0,0" VerticalOptions="Center" Spacing="1">
+                            <Label Text="{Binding CartViewModel.SelectedCustomer.Name, FallbackValue='Guest Checkout'}"
+                                   TextColor="{StaticResource TextColor}"
+                                   FontSize="12" FontAttributes="Bold" />
+                            <Label Text="{Binding CartViewModel.SelectedCustomer.LoyaltyPoints, StringFormat='⭐ {0} pts', FallbackValue='Tap to select customer'}"
+                                   TextColor="{StaticResource MutedColor}" FontSize="10" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="2" Text="▾"
+                               TextColor="{StaticResource MutedColor}"
+                               VerticalOptions="Center" FontSize="12" />
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SelectCustomerCommand}" />
+                        </Grid.GestureRecognizers>
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+
+            
+            <BoxView Grid.Row="1" HeightRequest="1" Color="{StaticResource BorderColor}" />
+
+            
+            <CollectionView Grid.Row="2" ItemsSource="{Binding CartViewModel.Items}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:CartItem">
+                        <Border Margin="12,6,12,0"
+                                BackgroundColor="{StaticResource Surface2Color}"
+                                StrokeThickness="1" Stroke="{StaticResource BorderColor}"
+                                StrokeShape="RoundRectangle 10" Padding="12,10">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                <Border Grid.Column="0"
+                                        WidthRequest="34" HeightRequest="34"
+                                        BackgroundColor="{StaticResource SurfaceColor}"
+                                        StrokeThickness="0" StrokeShape="RoundRectangle 8">
+                                    <Label Text="{Binding Product.Emoji}" FontSize="16"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+
+                                <VerticalStackLayout Grid.Column="1" Spacing="5" VerticalOptions="Center">
+                                    <Label Text="{Binding Product.Name}"
+                                           TextColor="{StaticResource TextColor}"
+                                           FontSize="12" FontAttributes="Bold"
+                                           MaxLines="1" LineBreakMode="TailTruncation" />
+                                    
+                                    <HorizontalStackLayout Spacing="8">
+                                        <Border BackgroundColor="{StaticResource SurfaceColor}"
+                                                StrokeThickness="1" Stroke="{StaticResource BorderColor}"
+                                                StrokeShape="RoundRectangle 6" Padding="0">
+                                            <HorizontalStackLayout Spacing="0">
+                                                <Label Text=" − " TextColor="{StaticResource TextColor}"
+                                                       FontSize="13" VerticalOptions="Center" Padding="6,4">
+                                                    <Label.GestureRecognizers>
+                                                        <TapGestureRecognizer
+                                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.CartViewModel.DecrementItemCommand}"
+                                                            CommandParameter="{Binding .}" />
+                                                    </Label.GestureRecognizers>
+                                                </Label>
+                                                <Label Text="{Binding Quantity}"
+                                                       TextColor="{StaticResource TextColor}"
+                                                       FontSize="12" FontAttributes="Bold"
+                                                       MinimumWidthRequest="20"
+                                                       HorizontalOptions="Center"
+                                                       HorizontalTextAlignment="Center"
+                                                       VerticalOptions="Center" />
+                                                <Label Text=" + " TextColor="{StaticResource TextColor}"
+                                                       FontSize="13" VerticalOptions="Center" Padding="6,4">
+                                                    <Label.GestureRecognizers>
+                                                        <TapGestureRecognizer
+                                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.CartViewModel.IncrementItemCommand}"
+                                                            CommandParameter="{Binding .}" />
+                                                    </Label.GestureRecognizers>
+                                                </Label>
+                                            </HorizontalStackLayout>
+                                        </Border>
+                                        <Label Text="{Binding Product.Price, StringFormat='× €{0:F2}'}"
+                                               TextColor="{StaticResource MutedColor}"
+                                               FontSize="10" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+
+                                <VerticalStackLayout Grid.Column="2" Spacing="4" VerticalOptions="Center">
+                                    <Label Text="{Binding LineTotal, Converter={StaticResource Currency}}"
+                                           TextColor="{StaticResource AccentColor}"
+                                           FontAttributes="Bold" FontSize="13"
+                                           HorizontalOptions="End" />
+                                    <Label Text="✕ remove"
+                                           TextColor="{StaticResource MutedColor}"
+                                           FontSize="10" HorizontalOptions="End">
+                                        <Label.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.CartViewModel.RemoveItemCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        </Label.GestureRecognizers>
+                                    </Label>
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+
+                <CollectionView.Footer>
+                    <Border Margin="12,8,12,0"
+                            IsVisible="{Binding CartViewModel.HasDiscount}"
+                            Padding="12,8"
+                            BackgroundColor="Transparent"
+                            StrokeThickness="1"
+                            Stroke="{StaticResource AccentColor}"
+                            StrokeShape="RoundRectangle 8">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <Label Grid.Column="0" Text="🏷" FontSize="12" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="Loyalty discount applied"
+                                   TextColor="{StaticResource AccentColor}" FontSize="11"
+                                   Margin="8,0" VerticalOptions="Center" />
+                            <Label Grid.Column="2"
+                                   Text="{Binding CartViewModel.DiscountAmount, StringFormat='− €{0:F2}'}"
+                                   TextColor="{StaticResource AccentColor}"
+                                   FontAttributes="Bold" FontSize="11" VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </CollectionView.Footer>
+
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout HorizontalOptions="Center" Padding="0,30" Spacing="6">
+                        <Label Text="🛒" FontSize="36" HorizontalOptions="Center" />
+                        <Label Text="Cart is empty" TextColor="{StaticResource MutedColor}"
+                               FontSize="13" HorizontalOptions="Center" />
+                        <Label Text="Tap products to add" TextColor="{StaticResource MutedColor}"
+                               FontSize="11" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+            </CollectionView>
+
+            
+            <VerticalStackLayout Grid.Row="3" Padding="18,12" Spacing="7"
+                                  BackgroundColor="{StaticResource SurfaceColor}">
+                <BoxView HeightRequest="1" Color="{StaticResource BorderColor}" Margin="0,0,0,2" />
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Grid.Column="0" Text="Subtotal"
+                           TextColor="{StaticResource MutedColor}" FontSize="12" VerticalOptions="Center" />
+                    <Label Grid.Column="1"
+                           Text="{Binding CartViewModel.Subtotal, Converter={StaticResource Currency}}"
+                           TextColor="{StaticResource MutedColor}" FontSize="12" VerticalOptions="Center" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Grid.Column="0" Text="VAT (19%)"
+                           TextColor="{StaticResource MutedColor}" FontSize="12" VerticalOptions="Center" />
+                    <Label Grid.Column="1"
+                           Text="{Binding CartViewModel.VatAmount, Converter={StaticResource Currency}}"
+                           TextColor="{StaticResource MutedColor}" FontSize="12" VerticalOptions="Center" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding CartViewModel.HasDiscount}">
+                    <Label Grid.Column="0" Text="Loyalty Discount"
+                           TextColor="{StaticResource AccentColor}" FontSize="12" VerticalOptions="Center" />
+                    <Label Grid.Column="1"
+                           Text="{Binding CartViewModel.DiscountAmount, StringFormat='− €{0:F2}'}"
+                           TextColor="{StaticResource AccentColor}" FontSize="12" VerticalOptions="Center" />
+                </Grid>
+                <BoxView HeightRequest="1" Color="{StaticResource BorderColor}" />
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Grid.Column="0" Text="TOTAL"
+                           TextColor="{StaticResource TextColor}"
+                           FontSize="20" FontAttributes="Bold" VerticalOptions="Center" />
+                    <Label Grid.Column="1"
+                           Text="{Binding CartViewModel.Total, Converter={StaticResource Currency}}"
+                           TextColor="{StaticResource AccentColor}"
+                           FontSize="20" FontAttributes="Bold" VerticalOptions="Center" />
+                </Grid>
+            </VerticalStackLayout>
+
+           
+            <Grid Grid.Row="4" Padding="14,0,14,10"
+                  ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                <Border Grid.Column="0" Padding="8"
+                        StrokeThickness="1"
+                        Stroke="{Binding CartViewModel.SelectedPayment, Converter={StaticResource PayActive}, ConverterParameter='Card'}"
+                        BackgroundColor="{StaticResource Surface2Color}"
+                        StrokeShape="RoundRectangle 8">
+                    <Label Text="💳 Card" FontSize="11" TextColor="{StaticResource MutedColor}"
+                           HorizontalOptions="Center" />
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CartViewModel.SetPaymentMethodCommand}"
+                                              CommandParameter="Card" />
+                    </Border.GestureRecognizers>
+                </Border>
+                <Border Grid.Column="1" Padding="8"
+                        StrokeThickness="1"
+                        Stroke="{Binding CartViewModel.SelectedPayment, Converter={StaticResource PayActive}, ConverterParameter='Cash'}"
+                        BackgroundColor="{StaticResource Surface2Color}"
+                        StrokeShape="RoundRectangle 8">
+                    <Label Text="💵 Cash" FontSize="11" TextColor="{StaticResource MutedColor}"
+                           HorizontalOptions="Center" />
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CartViewModel.SetPaymentMethodCommand}"
+                                              CommandParameter="Cash" />
+                    </Border.GestureRecognizers>
+                </Border>
+                <Border Grid.Column="2" Padding="8"
+                        StrokeThickness="1"
+                        Stroke="{Binding CartViewModel.SelectedPayment, Converter={StaticResource PayActive}, ConverterParameter='Mobile'}"
+                        BackgroundColor="{StaticResource Surface2Color}"
+                        StrokeShape="RoundRectangle 8">
+                    <Label Text="📱 Pay" FontSize="11" TextColor="{StaticResource MutedColor}"
+                           HorizontalOptions="Center" />
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CartViewModel.SetPaymentMethodCommand}"
+                                              CommandParameter="Mobile" />
+                    </Border.GestureRecognizers>
+                </Border>
+            </Grid>
+
+           
+            <Grid Grid.Row="5" Padding="14,0,14,18">
+                <Button Text="⚡  PROCESS PAYMENT"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        FontSize="14" FontAttributes="Bold"
+                        HeightRequest="52"
+                        Command="{Binding CartViewModel.ProcessPaymentCommand}" />
+                
+                <Border BackgroundColor="{StaticResource AccentColor}"
+                        StrokeThickness="0" StrokeShape="RoundRectangle 10"
+                        IsVisible="{Binding CartViewModel.IsPaymentSuccessVisible}"
+                        HeightRequest="52">
+                    <Label Text="✓  Payment Complete!"
+                           TextColor="{StaticResource BgColor}"
+                           FontAttributes="Bold" FontSize="15"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</ContentPage>
+

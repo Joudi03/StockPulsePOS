@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="StockPulsePOS.Views.SettingsPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:StockPulsePOS.ViewModels"
+             xmlns:converters="clr-namespace:StockPulsePOS.Converters"
+             x:DataType="vm:SettingsViewModel"
+             BackgroundColor="{StaticResource BgColor}">
+
+    <ContentPage.Resources>
+        <converters:InverseBoolConverter x:Key="InverseBoolConv" />
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <!-- Header -->
+            <VerticalStackLayout Spacing="4">
+                <HorizontalStackLayout Spacing="8">
+                    <Label Text="⚙️" FontSize="22" VerticalOptions="Center" />
+                    <Label Text="Settings" TextColor="{StaticResource TextColor}"
+                           FontSize="22" FontAttributes="Bold" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <Label Text="Configure StockPulse POS"
+                       TextColor="{StaticResource MutedColor}" FontSize="11" />
+            </VerticalStackLayout>
+
+            <!-- App info -->
+            <Border Style="{StaticResource CardStyle}">
+                <HorizontalStackLayout Spacing="14">
+                    <Border WidthRequest="52" HeightRequest="52"
+                            BackgroundColor="{StaticResource AccentColor}"
+                            StrokeThickness="0" StrokeShape="RoundRectangle 14">
+                        <Label Text="SP" TextColor="{StaticResource BgColor}"
+                               FontSize="16" FontAttributes="Bold"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <VerticalStackLayout VerticalOptions="Center" Spacing="3">
+                        <Label Text="StockPulse POS"
+                               TextColor="{StaticResource TextColor}"
+                               FontAttributes="Bold" FontSize="16" />
+                        <Label Text="Version 1.0.0 · .NET MAUI 9"
+                               TextColor="{StaticResource MutedColor}" FontSize="11" />
+                        <Label Text="Cross-platform: Android, iOS, Windows, macOS"
+                               TextColor="{StaticResource MutedColor}" FontSize="10" />
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+            </Border>
+
+            <!-- Store config -->
+            <Label Text="STORE CONFIGURATION"
+                   TextColor="{StaticResource MutedColor}"
+                   FontSize="10" CharacterSpacing="1.5" />
+
+            <Border Style="{StaticResource CardStyle}">
+                <VerticalStackLayout Spacing="16">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Store Name" TextColor="{StaticResource MutedColor}" FontSize="11" />
+                        <Border BackgroundColor="{StaticResource Surface2Color}"
+                                StrokeThickness="1" Stroke="{StaticResource BorderColor}"
+                                StrokeShape="RoundRectangle 8" Padding="12,8">
+                            <Entry Text="{Binding StoreName}" Placeholder="My Store"
+                                   TextColor="{StaticResource TextColor}" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Currency" TextColor="{StaticResource MutedColor}" FontSize="11" />
+                        <Border BackgroundColor="{StaticResource Surface2Color}"
+                                StrokeThickness="1" Stroke="{StaticResource BorderColor}"
+                                StrokeShape="RoundRectangle 8" Padding="12,8">
+                            <Picker SelectedItem="{Binding Currency}"
+                                    ItemsSource="{Binding CurrencyOptions}"
+                                    TextColor="{StaticResource TextColor}" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="VAT Rate (%)" TextColor="{StaticResource MutedColor}" FontSize="11" />
+                        <Border BackgroundColor="{StaticResource Surface2Color}"
+                                StrokeThickness="1" Stroke="{StaticResource BorderColor}"
+                                StrokeShape="RoundRectangle 8" Padding="12,8">
+                            <Entry Text="{Binding VatRate}" Placeholder="19"
+                                   Keyboard="Numeric" TextColor="{StaticResource TextColor}" />
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Features -->
+            <Label Text="FEATURES" TextColor="{StaticResource MutedColor}"
+                   FontSize="10" CharacterSpacing="1.5" />
+
+            <Border Style="{StaticResource CardStyle}">
+                <VerticalStackLayout Spacing="14">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Grid.Column="0">
+                            <Label Text="Loyalty Points" TextColor="{StaticResource TextColor}"
+                                   FontSize="13" FontAttributes="Bold" />
+                            <Label Text="Reward customers with points on each sale"
+                                   TextColor="{StaticResource MutedColor}" FontSize="11" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding LoyaltyEnabled}"
+                                OnColor="{StaticResource AccentColor}" VerticalOptions="Center" />
+                    </Grid>
+
+                    <BoxView HeightRequest="1" Color="{StaticResource BorderColor}" />
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Grid.Column="0">
+                            <Label Text="Low Stock Alerts" TextColor="{StaticResource TextColor}"
+                                   FontSize="13" FontAttributes="Bold" />
+                            <Label Text="Get notified when products run low"
+                                   TextColor="{StaticResource MutedColor}" FontSize="11" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding LowStockAlertsEnabled}"
+                                OnColor="{StaticResource AccentColor}" VerticalOptions="Center" />
+                    </Grid>
+
+                    <BoxView HeightRequest="1" Color="{StaticResource BorderColor}" />
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Grid.Column="0">
+                            <Label Text="Receipt Printing" TextColor="{StaticResource TextColor}"
+                                   FontSize="13" FontAttributes="Bold" />
+                            <Label Text="Auto-print receipts after payment"
+                                   TextColor="{StaticResource MutedColor}" FontSize="11" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding ReceiptPrintingEnabled}"
+                                OnColor="{StaticResource AccentColor}" VerticalOptions="Center" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Save button + confirmation -->
+            <Grid>
+                <Button Text="💾  Save Settings"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Command="{Binding SaveSettingsCommand}"
+                        IsVisible="{Binding IsSaved, Converter={StaticResource InverseBoolConv}}" />
+                <Border BackgroundColor="{StaticResource AccentColor}"
+                        StrokeThickness="0" StrokeShape="RoundRectangle 10"
+                        IsVisible="{Binding IsSaved}"
+                        Padding="0" HeightRequest="48">
+                    <Label Text="✓  Settings Saved!"
+                           TextColor="{StaticResource BgColor}"
+                           FontAttributes="Bold" FontSize="14"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+            </Grid>
+
+            <!-- Danger zone -->
+            <Label Text="DANGER ZONE" TextColor="{StaticResource DangerColor}"
+                   FontSize="10" CharacterSpacing="1.5" Margin="0,10,0,0" />
+
+            <Border Style="{StaticResource CardStyle}" Stroke="{StaticResource DangerColor}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout Grid.Column="0">
+                        <Label Text="Clear All Data" TextColor="{StaticResource DangerColor}"
+                               FontSize="13" FontAttributes="Bold" />
+                        <Label Text="Permanently delete all products, customers and transactions"
+                               TextColor="{StaticResource MutedColor}" FontSize="11" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1" Text="Clear"
+                            Style="{StaticResource DangerButtonStyle}"
+                            Command="{Binding ClearAllDataCommand}"
+                            VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
+

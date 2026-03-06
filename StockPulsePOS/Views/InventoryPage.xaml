@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="StockPulsePOS.Views.InventoryPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:StockPulsePOS.ViewModels"
+             xmlns:models="clr-namespace:StockPulsePOS.Models"
+             xmlns:converters="clr-namespace:StockPulsePOS.Converters"
+             BackgroundColor="{StaticResource BgColor}">
+
+    <ContentPage.Resources>
+        <converters:StockStatusColorConverter x:Key="StockStatusColor" />
+        <converters:StockStatusTextConverter x:Key="StockStatusText" />
+        <converters:DecimalToCurrencyConverter x:Key="Currency" />
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Padding="20,16"
+              BackgroundColor="{StaticResource SurfaceColor}"
+              ColumnDefinitions="*,Auto">
+            <VerticalStackLayout Grid.Column="0">
+                <HorizontalStackLayout Spacing="4">
+                    <Label Text="📦" FontSize="18" VerticalOptions="Center" />
+                    <Label Text="Inventory" TextColor="{StaticResource TextColor}"
+                           FontSize="20" FontAttributes="Bold" />
+                </HorizontalStackLayout>
+                <Label Text="{Binding TotalProducts, StringFormat='{0} products tracked'}"
+                       Style="{StaticResource MutedLabelStyle}" />
+            </VerticalStackLayout>
+            <Button Grid.Column="1"
+                    Text="＋ Add Product"
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    Command="{Binding NavigateToAddCommand}" />
+        </Grid>
+
+        <!-- Content -->
+        <RefreshView Grid.Row="1"
+                     IsRefreshing="{Binding IsLoading}"
+                     Command="{Binding LoadProductsCommand}">
+            <ScrollView>
+                <VerticalStackLayout Padding="16" Spacing="10">
+
+                    <!-- Search + filters -->
+                    <Border Style="{StaticResource SmallCardStyle}" Padding="12,8">
+                        <SearchBar Placeholder="Search by name or SKU…"
+                                   Text="{Binding SearchQuery}"
+                                   BackgroundColor="Transparent" />
+                    </Border>
+
+                    <!-- Filter chips -->
+                    <ScrollView Orientation="Horizontal">
+                        <HorizontalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Categories}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Border Padding="12,6"
+                                            StrokeShape="RoundRectangle 20"
+                                            StrokeThickness="1"
+                                            Stroke="{StaticResource BorderColor}"
+                                            BackgroundColor="{StaticResource Surface2Color}">
+                                        <Label Text="{Binding .}" TextColor="{StaticResource MutedColor}" FontSize="12" />
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.SetCategoryCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        </Border.GestureRecognizers>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </HorizontalStackLayout>
+                    </ScrollView>
+
+                    <!-- Product list -->
+                    <CollectionView ItemsSource="{Binding Products}" SelectionMode="None">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:Product">
+                                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,8" Padding="16,12">
+                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="14">
+
+                                        <!-- Icon -->
+                                        <Border Grid.Column="0"
+                                                WidthRequest="44" HeightRequest="44"
+                                                BackgroundColor="{StaticResource Surface2Color}"
+                                                StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 10">
+                                            <Label Text="{Binding Emoji}" FontSize="22"
+                                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                                        </Border>
+
+                                        <!-- Name, SKU, category -->
+                                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="3">
+                                            <Label Text="{Binding Name}"
+                                                   TextColor="{StaticResource TextColor}"
+                                                   FontAttributes="Bold" FontSize="13" />
+                                            <Label Text="{Binding Sku}"
+                                                   Style="{StaticResource MutedLabelStyle}" />
+                                            <HorizontalStackLayout Spacing="6">
+                                                <Label Text="{Binding Category}"
+                                                       Style="{StaticResource MutedLabelStyle}" />
+                                                <Label Text="·" Style="{StaticResource MutedLabelStyle}" />
+                                                <Label Text="{Binding Price, Converter={StaticResource Currency}}"
+                                                       TextColor="{StaticResource AccentColor}"
+                                                       FontAttributes="Bold" FontSize="12" />
+                                            </HorizontalStackLayout>
+                                        </VerticalStackLayout>
+
+                                        <!-- Stock info -->
+                                        <VerticalStackLayout Grid.Column="2"
+                                                             VerticalOptions="Center"
+                                                             Spacing="4"
+                                                             MinimumWidthRequest="80">
+                                            <ProgressBar Progress="{Binding StockPercentage}"
+                                                         ProgressColor="{Binding Status, Converter={StaticResource StockStatusColor}}"
+                                                         BackgroundColor="{StaticResource Surface2Color}"
+                                                         HeightRequest="4" />
+                                            <Label Text="{Binding StockQuantity, StringFormat='{0} units'}"
+                                                   Style="{StaticResource MutedLabelStyle}"
+                                                   HorizontalOptions="End" />
+                                        </VerticalStackLayout>
+
+                                        <!-- Status + actions -->
+                                        <VerticalStackLayout Grid.Column="3" Spacing="6" VerticalOptions="Center">
+                                            <Border Padding="8,4"
+                                                    StrokeShape="RoundRectangle 20"
+                                                    StrokeThickness="1"
+                                                    Stroke="{Binding Status, Converter={StaticResource StockStatusColor}}"
+                                                    HorizontalOptions="End">
+                                                <Label Text="{Binding Status, Converter={StaticResource StockStatusText}}"
+                                                       TextColor="{Binding Status, Converter={StaticResource StockStatusColor}}"
+                                                       FontSize="10" FontAttributes="Bold" />
+                                            </Border>
+                                            <HorizontalStackLayout Spacing="6" HorizontalOptions="End">
+                                                <Button Text="Edit"
+                                                        Style="{StaticResource GhostButtonStyle}"
+                                                        Padding="10,5" FontSize="11"
+                                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.EditProductCommand}"
+                                                        CommandParameter="{Binding .}" />
+                                                <Button Text="Delete"
+                                                        Style="{StaticResource DangerButtonStyle}"
+                                                        Padding="10,5" FontSize="11"
+                                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DeleteProductCommand}"
+                                                        CommandParameter="{Binding .}" />
+                                            </HorizontalStackLayout>
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+
+                        <CollectionView.EmptyView>
+                            <VerticalStackLayout HorizontalOptions="Center" Padding="0,60" Spacing="10">
+                                <Label Text="📦" FontSize="44" HorizontalOptions="Center" />
+                                <Label Text="No products found"
+                                       TextColor="{StaticResource MutedColor}"
+                                       FontSize="16"
+                                       HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                        </CollectionView.EmptyView>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

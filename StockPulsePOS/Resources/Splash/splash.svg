@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <rect width="256" height="256" fill="#0a0a0f"/>
+  <rect x="78" y="78" width="100" height="100" rx="20" fill="#00e5a0"/>
+  <text x="128" y="143" font-family="Arial Black" font-size="42" font-weight="900" fill="#0a0a0f" text-anchor="middle">SP</text>
+</svg>

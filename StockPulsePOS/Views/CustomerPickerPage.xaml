@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="StockPulsePOS.Views.CustomerPickerPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:StockPulsePOS.ViewModels"
+             xmlns:models="clr-namespace:StockPulsePOS.Models"
+             x:DataType="vm:CustomerPickerViewModel"
+             Title="Select Customer"
+             BackgroundColor="{StaticResource BgColor}">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Padding="20,16"
+              BackgroundColor="{StaticResource SurfaceColor}"
+              ColumnDefinitions="*,Auto">
+            <VerticalStackLayout Grid.Column="0">
+                <Label Text="Select Customer" TextColor="{StaticResource TextColor}"
+                       FontSize="18" FontAttributes="Bold" />
+                <Label Text="Choose a customer or continue as guest"
+                       TextColor="{StaticResource MutedColor}" FontSize="11" />
+            </VerticalStackLayout>
+            <Button Grid.Column="1"
+                    Text="Guest Checkout"
+                    Style="{StaticResource GhostButtonStyle}"
+                    Command="{Binding SelectGuestCommand}" />
+        </Grid>
+
+        <!-- Search -->
+        <Border Grid.Row="1" Margin="16,12,16,4"
+                BackgroundColor="{StaticResource SurfaceColor}"
+                StrokeThickness="1" Stroke="{StaticResource BorderColor}"
+                StrokeShape="RoundRectangle 8" Padding="12,6">
+            <SearchBar Placeholder="Search customers…"
+                       Text="{Binding SearchQuery}"
+                       BackgroundColor="Transparent" />
+        </Border>
+
+        <!-- Customer list -->
+        <CollectionView Grid.Row="2"
+                        ItemsSource="{Binding Customers}"
+                        Margin="16,4,16,16">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Customer">
+                    <Border Style="{StaticResource CardStyle}" Margin="0,0,0,8" Padding="16,12">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <!-- Avatar -->
+                            <Border Grid.Column="0"
+                                    WidthRequest="44" HeightRequest="44"
+                                    StrokeThickness="0" StrokeShape="Ellipse"
+                                    BackgroundColor="{StaticResource Accent3Color}">
+                                <Label Text="{Binding Initials}"
+                                       TextColor="White" FontAttributes="Bold"
+                                       FontSize="14"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                            </Border>
+
+                            <!-- Info -->
+                            <VerticalStackLayout Grid.Column="1" Margin="12,0,0,0"
+                                                 VerticalOptions="Center" Spacing="3">
+                                <Label Text="{Binding Name}"
+                                       TextColor="{StaticResource TextColor}"
+                                       FontAttributes="Bold" FontSize="14" />
+                                <Label Text="{Binding Email}"
+                                       TextColor="{StaticResource MutedColor}" FontSize="11" />
+                                <HorizontalStackLayout Spacing="4">
+                                    <Label Text="⭐"
+                                           FontSize="11" VerticalOptions="Center" />
+                                    <Label Text="{Binding LoyaltyPoints, StringFormat='{0} loyalty pts'}"
+                                           TextColor="{StaticResource AccentColor}"
+                                           FontSize="11" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+
+                            <!-- Select button -->
+                            <Button Grid.Column="2"
+                                    Text="Select"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Padding="14,8" FontSize="12"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.SelectCustomerCommand}"
+                                    CommandParameter="{Binding .}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout HorizontalOptions="Center" Padding="0,40" Spacing="8">
+                    <Label Text="👥" FontSize="40" HorizontalOptions="Center" />
+                    <Label Text="No customers found"
+                           TextColor="{StaticResource MutedColor}"
+                           FontSize="14" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+        </CollectionView>
+    </Grid>
+</ContentPage>
